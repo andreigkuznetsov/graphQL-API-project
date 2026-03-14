@@ -26,6 +26,7 @@ ext {
     okhttpVersion = '4.12.0'
     slf4jVersion = '2.0.13'
     logbackVersion = '1.5.6'
+    assertjVersion = '3.25.3'
 }
 
 dependencies {
@@ -35,9 +36,10 @@ dependencies {
     implementation "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
     implementation "com.fasterxml.jackson.core:jackson-annotations:${jacksonVersion}"
     implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:${jacksonVersion}"
-
+    implementation "org.assertj:assertj-core:${assertjVersion}"
     implementation "org.slf4j:slf4j-api:${slf4jVersion}"
     implementation "io.rest-assured:rest-assured:${restAssuredVersion}"
+    implementation "org.awaitility:awaitility:${awaitilityVersion}"
 
     runtimeOnly "ch.qos.logback:logback-classic:${logbackVersion}"
 
@@ -47,7 +49,6 @@ dependencies {
     testImplementation platform("org.junit:junit-bom:${junitVersion}")
     testImplementation "org.junit.jupiter:junit-jupiter"
     testImplementation "org.junit.jupiter:junit-jupiter-params"
-    testImplementation "org.assertj:assertj-core:${assertjVersion}"
     testImplementation "org.awaitility:awaitility:${awaitilityVersion}"
 
     testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
@@ -57,10 +58,13 @@ dependencies {
 test {
     useJUnitPlatform()
 
+    maxParallelForks = 1
+    forkEvery = 1
+
     testLogging {
-        events "passed", "skipped", "failed"
-        exceptionFormat "full"
-        showStandardStreams = false
+        events = ["passed", "skipped", "failed", "standardOut", "standardError"]
+        exceptionFormat = "full"
+        showStandardStreams = true
     }
 
     systemProperty "file.encoding", "UTF-8"
