@@ -1,11 +1,10 @@
 package com.ak.graphql.dto.auth;
 
-import lombok.*;
+import lombok.Builder;
+import lombok.Data;
 
 @Data
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
 public class ChangePasswordInput {
     private String login;
     private String token;

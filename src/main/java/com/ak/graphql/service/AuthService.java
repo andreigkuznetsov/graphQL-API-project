@@ -8,14 +8,16 @@ import com.ak.graphql.dto.auth.LoginCredentialsInput;
 import com.ak.graphql.dto.auth.RegistrationInput;
 import com.ak.graphql.dto.auth.ResetPasswordInput;
 import com.ak.graphql.dto.response.ActivateAccountResponseData;
-import com.ak.graphql.dto.response.ChangePasswordResponseData;
 import com.ak.graphql.dto.response.LoginAccountResponseData;
 import com.ak.graphql.dto.response.LogoutAccountResponseData;
 import com.ak.graphql.dto.response.RegisterAccountResponseData;
-import com.ak.graphql.dto.response.ResetPasswordResponseData;
 import com.ak.graphql.service.base.BaseGraphQlService;
 import com.ak.graphql.util.TokenStorage;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.ak.graphql.dto.auth.ChangeEmailInput;
+import com.ak.graphql.dto.response.ChangeAccountEmailResponseData;
+import com.ak.graphql.dto.response.ResetAccountPasswordResponseData;
+import com.ak.graphql.dto.response.ChangeAccountPasswordResponseData;
 
 import java.util.Map;
 
@@ -82,7 +84,7 @@ public class AuthService extends BaseGraphQlService {
         );
     }
 
-    public GraphQlResponse<ResetPasswordResponseData> resetPassword(ResetPasswordInput input) {
+    public GraphQlResponse<ResetAccountPasswordResponseData> resetPassword(ResetPasswordInput input) {
         GraphQlRequest request = GraphQlRequest.builder()
                 .operationName("resetAccountPassword")
                 .query(AuthMutations.RESET_ACCOUNT_PASSWORD)
@@ -91,11 +93,11 @@ public class AuthService extends BaseGraphQlService {
 
         return graphQlHttpClient.execute(
                 request,
-                new TypeReference<GraphQlResponse<ResetPasswordResponseData>>() {}
+                new TypeReference<GraphQlResponse<com.ak.graphql.dto.response.ResetAccountPasswordResponseData>>() {}
         );
     }
 
-    public GraphQlResponse<ChangePasswordResponseData> changePassword(ChangePasswordInput input) {
+    public GraphQlResponse<ChangeAccountPasswordResponseData> changePassword(ChangePasswordInput input) {
         GraphQlRequest request = GraphQlRequest.builder()
                 .operationName("changeAccountPassword")
                 .query(AuthMutations.CHANGE_ACCOUNT_PASSWORD)
@@ -104,7 +106,20 @@ public class AuthService extends BaseGraphQlService {
 
         return graphQlHttpClient.execute(
                 request,
-                new TypeReference<GraphQlResponse<ChangePasswordResponseData>>() {}
+                new TypeReference<GraphQlResponse<com.ak.graphql.dto.response.ChangeAccountPasswordResponseData>>() {}
+        );
+    }
+
+    public GraphQlResponse<ChangeAccountEmailResponseData> changeAccountEmail(ChangeEmailInput input) {
+        GraphQlRequest request = GraphQlRequest.builder()
+                .operationName("changeAccountEmail")
+                .query(AuthMutations.CHANGE_ACCOUNT_EMAIL)
+                .variables(Map.of("changeEmail", input))
+                .build();
+
+        return graphQlHttpClient.execute(
+                request,
+                new TypeReference<GraphQlResponse<ChangeAccountEmailResponseData>>() {}
         );
     }
 }

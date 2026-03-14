@@ -70,4 +70,16 @@ public final class AuthMutations {
               }
             }
             """;
+
+    public static final String CHANGE_ACCOUNT_EMAIL = """
+        mutation changeAccountEmail($changeEmail: ChangeEmailInput) {
+          changeAccountEmail(changeEmail: $changeEmail) {
+            resource {
+              login
+              name
+              roles
+            }
+          }
+        }
+        """;
 }

@@ -4,6 +4,6 @@ import com.ak.graphql.dto.user.EnvelopeOfUser;
 import lombok.Data;
 
 @Data
-public class ChangePasswordResponseData {
+public class ChangeAccountPasswordResponseData {
     private EnvelopeOfUser changeAccountPassword;
 }

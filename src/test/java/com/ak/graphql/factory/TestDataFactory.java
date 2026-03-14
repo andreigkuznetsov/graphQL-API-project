@@ -5,6 +5,7 @@ import com.ak.graphql.dto.auth.LoginCredentialsInput;
 import com.ak.graphql.dto.auth.RegistrationInput;
 import com.ak.graphql.dto.auth.ResetPasswordInput;
 import com.ak.graphql.util.RandomDataUtils;
+import com.ak.graphql.dto.auth.ChangeEmailInput;
 
 public final class TestDataFactory {
 
@@ -62,6 +63,13 @@ public final class TestDataFactory {
                 .build();
     }
 
+    public static ResetPasswordInput resetPasswordInput(String login, String email) {
+        return ResetPasswordInput.builder()
+                .login(login)
+                .email(email)
+                .build();
+    }
+
     public static ChangePasswordInput validChangePasswordInput(
             RegistrationInput registration,
             String resetToken,
@@ -75,7 +83,41 @@ public final class TestDataFactory {
                 .build();
     }
 
+    public static ChangePasswordInput changePasswordInput(
+            String login,
+            String token,
+            String oldPassword,
+            String newPassword
+    ) {
+        return ChangePasswordInput.builder()
+                .login(login)
+                .token(token)
+                .oldPassword(oldPassword)
+                .newPassword(newPassword)
+                .build();
+    }
+
     public static String newPassword() {
         return "NewPassword123!";
+    }
+
+    public static String invalidToken() {
+        return "00000000-0000-0000-0000-000000000000";
+    }
+
+    public static ChangeEmailInput validChangeEmailInput(RegistrationInput registration, String newEmail) {
+        return ChangeEmailInput.builder()
+                .login(registration.getLogin())
+                .password(registration.getPassword())
+                .email(newEmail)
+                .build();
+    }
+
+    public static ChangeEmailInput changeEmailInput(String login, String password, String email) {
+        return ChangeEmailInput.builder()
+                .login(login)
+                .password(password)
+                .email(email)
+                .build();
     }
 }

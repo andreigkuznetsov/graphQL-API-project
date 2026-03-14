@@ -1,8 +1,9 @@
 package com.ak.graphql.service;
 
 import com.ak.graphql.client.MailClient;
-import com.ak.graphql.dto.mail.ActivationMailBody;
 import com.ak.graphql.dto.mail.MailMessagesResponse;
+import com.ak.graphql.dto.mail.ResetPasswordMailBody;
+import com.ak.graphql.dto.mail.ActivationMailBody;
 import com.ak.graphql.util.JsonUtils;
 
 import java.util.List;
@@ -12,8 +13,8 @@ import java.util.regex.Pattern;
 
 public class MailService {
 
-    private static final Pattern ACTIVATION_URL_PATTERN =
-            Pattern.compile("/activate/([A-Fa-f0-9\\-]{36})");
+    private static final Pattern UUID_IN_PATH_PATTERN =
+            Pattern.compile("([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})");
 
     private final MailClient mailClient;
 
@@ -53,21 +54,26 @@ public class MailService {
         }
 
         return response.getItems().stream()
-                .filter(item -> item != null && item.getContent() != null && item.getContent().getBody() != null)
+                .filter(item -> item != null)
                 .toList();
     }
 
     private String extractBody(MailMessagesResponse.MailItem item) {
+        if (item == null || item.getContent() == null) {
+            return null;
+        }
         return item.getContent().getBody();
     }
 
     private boolean containsLogin(String body, String login) {
-        if (body == null || body.isBlank()) {
+        if (body == null || body.isBlank() || login == null || login.isBlank()) {
             return false;
         }
 
         return body.contains("\"Login\":\"" + login + "\"")
+                || body.contains("\"login\":\"" + login + "\"")
                 || body.contains("\"Login\": \"" + login + "\"")
+                || body.contains("\"login\": \"" + login + "\"")
                 || body.contains(login);
     }
 
@@ -81,13 +87,13 @@ public class MailService {
             if (mailBody != null
                     && mailBody.getConfirmationLinkUrl() != null
                     && !mailBody.getConfirmationLinkUrl().isBlank()) {
-                return tryExtractTokenFromActivationUrl(mailBody.getConfirmationLinkUrl())
+                return extractUuid(mailBody.getConfirmationLinkUrl())
                         .orElseThrow(() -> new IllegalStateException("Activation token not found in ConfirmationLinkUrl"));
             }
         } catch (Exception ignored) {
         }
 
-        return tryExtractTokenFromActivationUrl(body)
+        return extractUuid(body)
                 .orElseThrow(() -> new IllegalStateException("Activation token not found in mail body"));
     }
 
@@ -96,12 +102,23 @@ public class MailService {
             throw new IllegalStateException("Mail body is blank");
         }
 
-        return tryExtractTokenFromActivationUrl(body)
+        try {
+            ResetPasswordMailBody mailBody = JsonUtils.fromJson(body, ResetPasswordMailBody.class);
+            if (mailBody != null
+                    && mailBody.getConfirmationLinkUri() != null
+                    && !mailBody.getConfirmationLinkUri().isBlank()) {
+                return extractUuid(mailBody.getConfirmationLinkUri())
+                        .orElseThrow(() -> new IllegalStateException("Reset password token not found in ConfirmationLinkUri"));
+            }
+        } catch (Exception ignored) {
+        }
+
+        return extractUuid(body)
                 .orElseThrow(() -> new IllegalStateException("Reset password token not found in mail body"));
     }
 
-    private Optional<String> tryExtractTokenFromActivationUrl(String source) {
-        Matcher matcher = ACTIVATION_URL_PATTERN.matcher(source);
+    private Optional<String> extractUuid(String source) {
+        Matcher matcher = UUID_IN_PATH_PATTERN.matcher(source);
         if (matcher.find()) {
             return Optional.ofNullable(matcher.group(1));
         }

@@ -7,13 +7,15 @@ import com.ak.graphql.dto.auth.LoginCredentialsInput;
 import com.ak.graphql.dto.auth.RegistrationInput;
 import com.ak.graphql.dto.auth.ResetPasswordInput;
 import com.ak.graphql.dto.response.ActivateAccountResponseData;
-import com.ak.graphql.dto.response.ChangePasswordResponseData;
 import com.ak.graphql.dto.response.LoginAccountResponseData;
 import com.ak.graphql.dto.response.LogoutAccountResponseData;
 import com.ak.graphql.dto.response.RegisterAccountResponseData;
-import com.ak.graphql.dto.response.ResetPasswordResponseData;
 import com.ak.graphql.service.AuthService;
 import org.assertj.core.api.Assertions;
+import com.ak.graphql.dto.auth.ChangeEmailInput;
+import com.ak.graphql.dto.response.ChangeAccountEmailResponseData;
+import com.ak.graphql.dto.response.ResetAccountPasswordResponseData;
+import com.ak.graphql.dto.response.ChangeAccountPasswordResponseData;
 
 public class AuthSteps {
 
@@ -97,12 +99,12 @@ public class AuthSteps {
         return response;
     }
 
-    public GraphQlResponse<ResetPasswordResponseData> resetPassword(ResetPasswordInput input) {
+    public GraphQlResponse<ResetAccountPasswordResponseData> resetPassword(ResetPasswordInput input) {
         return authService.resetPassword(input);
     }
 
-    public GraphQlResponse<ResetPasswordResponseData> resetPasswordSuccessfully(ResetPasswordInput input) {
-        GraphQlResponse<ResetPasswordResponseData> response = authService.resetPassword(input);
+    public GraphQlResponse<ResetAccountPasswordResponseData> resetPasswordSuccessfully(ResetPasswordInput input) {
+        GraphQlResponse<com.ak.graphql.dto.response.ResetAccountPasswordResponseData> response = authService.resetPassword(input);
 
         GraphQlAssertions.assertNoGraphQlErrors(response);
         Assertions.assertThat(response.getData()).isNotNull();
@@ -114,18 +116,36 @@ public class AuthSteps {
         return response;
     }
 
-    public GraphQlResponse<ChangePasswordResponseData> changePassword(ChangePasswordInput input) {
+    public GraphQlResponse<ChangeAccountPasswordResponseData> changePassword(ChangePasswordInput input) {
         return authService.changePassword(input);
     }
 
-    public GraphQlResponse<ChangePasswordResponseData> changePasswordSuccessfully(ChangePasswordInput input) {
-        GraphQlResponse<ChangePasswordResponseData> response = authService.changePassword(input);
+    public GraphQlResponse<ChangeAccountPasswordResponseData> changePasswordSuccessfully(ChangePasswordInput input) {
+        GraphQlResponse<com.ak.graphql.dto.response.ChangeAccountPasswordResponseData> response = authService.changePassword(input);
 
         GraphQlAssertions.assertNoGraphQlErrors(response);
         Assertions.assertThat(response.getData()).isNotNull();
         Assertions.assertThat(response.getData().getChangeAccountPassword()).isNotNull();
         Assertions.assertThat(response.getData().getChangeAccountPassword().getResource()).isNotNull();
         Assertions.assertThat(response.getData().getChangeAccountPassword().getResource().getLogin())
+                .isEqualTo(input.getLogin());
+
+        return response;
+    }
+
+    public GraphQlResponse<ChangeAccountEmailResponseData> changeAccountEmail(ChangeEmailInput input) {
+        return authService.changeAccountEmail(input);
+    }
+
+    public GraphQlResponse<ChangeAccountEmailResponseData> changeAccountEmailSuccessfully(ChangeEmailInput input) {
+        GraphQlResponse<ChangeAccountEmailResponseData> response =
+                authService.changeAccountEmail(input);
+
+        GraphQlAssertions.assertNoGraphQlErrors(response);
+        Assertions.assertThat(response.getData()).isNotNull();
+        Assertions.assertThat(response.getData().getChangeAccountEmail()).isNotNull();
+        Assertions.assertThat(response.getData().getChangeAccountEmail().getResource()).isNotNull();
+        Assertions.assertThat(response.getData().getChangeAccountEmail().getResource().getLogin())
                 .isEqualTo(input.getLogin());
 
         return response;
