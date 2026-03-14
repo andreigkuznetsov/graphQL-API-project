@@ -37,6 +37,8 @@ dependencies {
     implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:${jacksonVersion}"
 
     implementation "org.slf4j:slf4j-api:${slf4jVersion}"
+    implementation "io.rest-assured:rest-assured:${restAssuredVersion}"
+
     runtimeOnly "ch.qos.logback:logback-classic:${logbackVersion}"
 
     compileOnly "org.projectlombok:lombok:${lombokVersion}"
@@ -45,8 +47,6 @@ dependencies {
     testImplementation platform("org.junit:junit-bom:${junitVersion}")
     testImplementation "org.junit.jupiter:junit-jupiter"
     testImplementation "org.junit.jupiter:junit-jupiter-params"
-
-    testImplementation "io.rest-assured:rest-assured:${restAssuredVersion}"
     testImplementation "org.assertj:assertj-core:${assertjVersion}"
     testImplementation "org.awaitility:awaitility:${awaitilityVersion}"
 
