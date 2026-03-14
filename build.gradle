@@ -27,6 +27,7 @@ ext {
     slf4jVersion = '2.0.13'
     logbackVersion = '1.5.6'
     assertjVersion = '3.25.3'
+    logbackVersion = '1.5.18'
 }
 
 dependencies {
@@ -40,6 +41,7 @@ dependencies {
     implementation "org.slf4j:slf4j-api:${slf4jVersion}"
     implementation "io.rest-assured:rest-assured:${restAssuredVersion}"
     implementation "org.awaitility:awaitility:${awaitilityVersion}"
+    implementation "ch.qos.logback:logback-classic:${logbackVersion}"
 
     runtimeOnly "ch.qos.logback:logback-classic:${logbackVersion}"
 
@@ -50,6 +52,7 @@ dependencies {
     testImplementation "org.junit.jupiter:junit-jupiter"
     testImplementation "org.junit.jupiter:junit-jupiter-params"
     testImplementation "org.awaitility:awaitility:${awaitilityVersion}"
+    testImplementation "ch.qos.logback:logback-classic:${logbackVersion}"
 
     testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
     testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
