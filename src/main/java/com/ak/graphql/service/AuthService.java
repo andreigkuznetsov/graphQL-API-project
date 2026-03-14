@@ -1,7 +1,6 @@
 package com.ak.graphql.service;
 
 import com.ak.graphql.api.mutation.AuthMutations;
-import com.ak.graphql.client.GraphQlHttpClient;
 import com.ak.graphql.client.model.GraphQlRequest;
 import com.ak.graphql.client.model.GraphQlResponse;
 import com.ak.graphql.dto.auth.ChangePasswordInput;
@@ -11,120 +10,101 @@ import com.ak.graphql.dto.auth.ResetPasswordInput;
 import com.ak.graphql.dto.response.ActivateAccountResponseData;
 import com.ak.graphql.dto.response.ChangePasswordResponseData;
 import com.ak.graphql.dto.response.LoginAccountResponseData;
+import com.ak.graphql.dto.response.LogoutAccountResponseData;
 import com.ak.graphql.dto.response.RegisterAccountResponseData;
 import com.ak.graphql.dto.response.ResetPasswordResponseData;
-import com.ak.graphql.util.JsonUtils;
+import com.ak.graphql.service.base.BaseGraphQlService;
 import com.ak.graphql.util.TokenStorage;
 import com.fasterxml.jackson.core.type.TypeReference;
 
 import java.util.Map;
 
-public class AuthService {
+public class AuthService extends BaseGraphQlService {
 
-    private final GraphQlHttpClient graphQlHttpClient;
+    public GraphQlResponse<RegisterAccountResponseData> registerAccount(RegistrationInput input) {
+        GraphQlRequest request = GraphQlRequest.builder()
+                .operationName("registerAccount")
+                .query(AuthMutations.REGISTER_ACCOUNT)
+                .variables(Map.of("registration", input))
+                .build();
 
-    public AuthService() {
-        this.graphQlHttpClient = new GraphQlHttpClient();
-    }
-
-    public GraphQlResponse<RegisterAccountResponseData> registerAccount(RegistrationInput registrationInput) {
-        GraphQlResponse<Map<String, Object>> response = graphQlHttpClient.execute(
-                GraphQlRequest.builder()
-                        .operationName("RegisterAccount")
-                        .query(AuthMutations.registerAccount())
-                        .variables(Map.of("registration", registrationInput))
-                        .build()
+        return graphQlHttpClient.execute(
+                request,
+                new TypeReference<GraphQlResponse<RegisterAccountResponseData>>() {}
         );
-
-        return mapResponse(response, new TypeReference<>() {});
     }
 
     public GraphQlResponse<ActivateAccountResponseData> activateAccount(String activationToken) {
-        GraphQlResponse<Map<String, Object>> response = graphQlHttpClient.execute(
-                GraphQlRequest.builder()
-                        .operationName("ActivateAccount")
-                        .query(AuthMutations.activateAccount())
-                        .variables(Map.of("activationToken", activationToken))
-                        .build()
-        );
+        GraphQlRequest request = GraphQlRequest.builder()
+                .operationName("activateAccount")
+                .query(AuthMutations.ACTIVATE_ACCOUNT)
+                .variables(Map.of("activationToken", activationToken))
+                .build();
 
-        return mapResponse(response, new TypeReference<>() {});
+        return graphQlHttpClient.execute(
+                request,
+                new TypeReference<GraphQlResponse<ActivateAccountResponseData>>() {}
+        );
     }
 
-    public GraphQlResponse<LoginAccountResponseData> loginAccount(LoginCredentialsInput loginCredentialsInput) {
-        GraphQlResponse<Map<String, Object>> response = graphQlHttpClient.execute(
-                GraphQlRequest.builder()
-                        .operationName("LoginAccount")
-                        .query(AuthMutations.loginAccount())
-                        .variables(Map.of("login", loginCredentialsInput))
-                        .build()
+    public GraphQlResponse<LoginAccountResponseData> loginAccount(LoginCredentialsInput input) {
+        GraphQlRequest request = GraphQlRequest.builder()
+                .operationName("loginAccount")
+                .query(AuthMutations.LOGIN_ACCOUNT)
+                .variables(Map.of("login", input))
+                .build();
+
+        GraphQlResponse<LoginAccountResponseData> response = graphQlHttpClient.execute(
+                request,
+                new TypeReference<GraphQlResponse<LoginAccountResponseData>>() {}
         );
 
-        GraphQlResponse<LoginAccountResponseData> mapped = mapResponse(response, new TypeReference<>() {});
-
-        if (mapped.getData() != null
-                && mapped.getData().getLoginAccount() != null
-                && mapped.getData().getLoginAccount().getToken() != null) {
-            TokenStorage.setAccessToken(mapped.getData().getLoginAccount().getToken());
+        if (response.getData() != null
+                && response.getData().getLoginAccount() != null
+                && response.getData().getLoginAccount().getToken() != null
+                && !response.getData().getLoginAccount().getToken().isBlank()) {
+            TokenStorage.setAccessToken(response.getData().getLoginAccount().getToken());
         }
 
-        return mapped;
+        return response;
     }
 
-    public GraphQlResponse<String> logoutAccount(String accessToken) {
-        GraphQlResponse<Map<String, Object>> response = graphQlHttpClient.execute(
-                GraphQlRequest.builder()
-                        .operationName("LogoutAccount")
-                        .query(AuthMutations.logoutAccount())
-                        .variables(Map.of("accessToken", accessToken))
-                        .build()
+    public GraphQlResponse<LogoutAccountResponseData> logoutAccount(String accessToken) {
+        GraphQlRequest request = GraphQlRequest.builder()
+                .operationName("logoutAccount")
+                .query(AuthMutations.LOGOUT_ACCOUNT)
+                .variables(Map.of("accessToken", accessToken))
+                .build();
+
+        return graphQlHttpClient.execute(
+                request,
+                new TypeReference<GraphQlResponse<LogoutAccountResponseData>>() {}
         );
-
-        GraphQlResponse<String> mapped = new GraphQlResponse<>();
-        mapped.setErrors(response.getErrors());
-
-        if (response.getData() != null) {
-            Object value = response.getData().get("logoutAccount");
-            mapped.setData(value == null ? null : String.valueOf(value));
-        }
-
-        return mapped;
     }
 
-    public GraphQlResponse<ResetPasswordResponseData> resetAccountPassword(ResetPasswordInput resetPasswordInput) {
-        GraphQlResponse<Map<String, Object>> response = graphQlHttpClient.execute(
-                GraphQlRequest.builder()
-                        .operationName("ResetAccountPassword")
-                        .query(AuthMutations.resetAccountPassword())
-                        .variables(Map.of("resetPassword", resetPasswordInput))
-                        .build()
+    public GraphQlResponse<ResetPasswordResponseData> resetPassword(ResetPasswordInput input) {
+        GraphQlRequest request = GraphQlRequest.builder()
+                .operationName("resetAccountPassword")
+                .query(AuthMutations.RESET_ACCOUNT_PASSWORD)
+                .variables(Map.of("resetPassword", input))
+                .build();
+
+        return graphQlHttpClient.execute(
+                request,
+                new TypeReference<GraphQlResponse<ResetPasswordResponseData>>() {}
         );
-
-        return mapResponse(response, new TypeReference<>() {});
     }
 
-    public GraphQlResponse<ChangePasswordResponseData> changeAccountPassword(ChangePasswordInput changePasswordInput) {
-        GraphQlResponse<Map<String, Object>> response = graphQlHttpClient.execute(
-                GraphQlRequest.builder()
-                        .operationName("ChangeAccountPassword")
-                        .query(AuthMutations.changeAccountPassword())
-                        .variables(Map.of("changePassword", changePasswordInput))
-                        .build()
+    public GraphQlResponse<ChangePasswordResponseData> changePassword(ChangePasswordInput input) {
+        GraphQlRequest request = GraphQlRequest.builder()
+                .operationName("changeAccountPassword")
+                .query(AuthMutations.CHANGE_ACCOUNT_PASSWORD)
+                .variables(Map.of("changePassword", input))
+                .build();
+
+        return graphQlHttpClient.execute(
+                request,
+                new TypeReference<GraphQlResponse<ChangePasswordResponseData>>() {}
         );
-
-        return mapResponse(response, new TypeReference<>() {});
-    }
-
-    private <T> GraphQlResponse<T> mapResponse(GraphQlResponse<Map<String, Object>> source, TypeReference<T> dataTypeReference) {
-        GraphQlResponse<T> target = new GraphQlResponse<>();
-        target.setErrors(source.getErrors());
-
-        if (source.getData() != null) {
-            String dataJson = JsonUtils.toJson(source.getData());
-            T mappedData = JsonUtils.fromJson(dataJson, dataTypeReference);
-            target.setData(mappedData);
-        }
-
-        return target;
     }
 }

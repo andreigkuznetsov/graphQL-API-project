@@ -1,58 +1,53 @@
 package com.ak.graphql.base;
 
-import com.ak.graphql.client.GraphQlHttpClient;
-import com.ak.graphql.dto.auth.LoginCredentialsInput;
 import com.ak.graphql.dto.auth.RegistrationInput;
 import com.ak.graphql.factory.TestDataFactory;
-import com.ak.graphql.step.AccountSteps;
 import com.ak.graphql.step.AuthSteps;
 import com.ak.graphql.step.MailSteps;
 import com.ak.graphql.util.TokenStorage;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import com.ak.graphql.dto.auth.LoginCredentialsInput;
+import com.ak.graphql.dto.response.LoginAccountResponseData;
+import com.ak.graphql.client.model.GraphQlResponse;
+import com.ak.graphql.step.AccountSteps;
 
 public abstract class BaseApiTest {
 
-    protected GraphQlHttpClient graphQlHttpClient;
-    protected AuthSteps authSteps;
-    protected AccountSteps accountSteps;
-    protected MailSteps mailSteps;
+    protected final AuthSteps authSteps = new AuthSteps();
+    protected final MailSteps mailSteps = new MailSteps();
+    protected final AccountSteps accountSteps = new AccountSteps();
 
-    @BeforeEach
-    void setUp() {
-        graphQlHttpClient = new GraphQlHttpClient();
-        authSteps = new AuthSteps();
-        accountSteps = new AccountSteps();
-        mailSteps = new MailSteps();
-        TokenStorage.clearAll();
-    }
-
-    @AfterEach
-    void tearDown() {
-        TokenStorage.clearAll();
+    protected RegistrationInput registerNewUser() {
+        RegistrationInput registration = TestDataFactory.validRegistration();
+        authSteps.registerAccountSuccessfully(registration);
+        return registration;
     }
 
     protected RegistrationInput registerAndActivateNewUser() {
-        RegistrationInput registration = TestDataFactory.validRegistrationInput();
+        RegistrationInput registration = registerNewUser();
 
-        authSteps.registerAccountSuccessfully(registration);
-
-        String mailbox = TestDataFactory.mailboxFromEmail(registration.getEmail());
-        String activationToken = mailSteps.waitForActivationToken(registration.getLogin(), mailbox);
-
+        String activationToken = mailSteps.waitForActivationToken(registration.getLogin());
         authSteps.activateAccountSuccessfully(activationToken, registration.getLogin());
 
         return registration;
     }
 
-    protected String loginAsActivatedUser(RegistrationInput registration) {
-        LoginCredentialsInput loginInput = TestDataFactory.validLoginInput(
-                registration.getLogin(),
-                registration.getPassword()
-        );
+    protected String resetPasswordAndGetToken(RegistrationInput registration) {
+        authSteps.resetPasswordSuccessfully(TestDataFactory.validResetPasswordInput(registration));
+        return mailSteps.waitForResetPasswordToken(registration.getLogin());
+    }
 
-        return authSteps.loginAccountSuccessfully(loginInput)
-                .getLoginAccount()
-                .getToken();
+    protected String loginAsActivatedUser(RegistrationInput registration) {
+        LoginCredentialsInput credentials = TestDataFactory.validLoginCredentials(registration);
+
+        GraphQlResponse<LoginAccountResponseData> response =
+                authSteps.loginAccountSuccessfully(credentials);
+
+        return response.getData().getLoginAccount().getToken();
+    }
+
+    @AfterEach
+    void cleanupTokenStorage() {
+        TokenStorage.clearAll();
     }
 }

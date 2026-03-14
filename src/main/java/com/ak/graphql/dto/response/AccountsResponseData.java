@@ -1,5 +1,6 @@
 package com.ak.graphql.dto.response;
 
+import com.ak.graphql.dto.user.UserDto;
 import lombok.Data;
 
 import java.util.List;
@@ -11,21 +12,16 @@ public class AccountsResponseData {
 
     @Data
     public static class AccountsPayload {
-        private List<AccountUser> users;
-        private Paging paging;
+        private List<UserDto> users;
+        private PagingDto paging;
     }
 
     @Data
-    public static class AccountUser {
-        private String login;
-        private String status;
-        private String name;
-    }
-
-    @Data
-    public static class Paging {
-        private Integer currentPage;
+    public static class PagingDto {
         private Integer totalPagesCount;
         private Integer totalEntitiesCount;
+        private Integer currentPage;
+        private Integer pageSize;
+        private Integer entityNumber;
     }
 }

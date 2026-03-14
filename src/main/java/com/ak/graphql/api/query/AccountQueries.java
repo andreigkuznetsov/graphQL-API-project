@@ -4,40 +4,49 @@ public final class AccountQueries {
 
     private AccountQueries() {}
 
-    public static String accountCurrent() {
-        return """
-                query AccountCurrent($accessToken: String) {
-                  accountCurrent(accessToken: $accessToken) {
-                    resource {
-                      login
-                      status
-                      name
-                      location
-                      icq
-                      skype
-                      registration
-                    }
-                  }
+    public static final String ACCOUNT_CURRENT = """
+            query AccountCurrent($accessToken: String) {
+              accountCurrent(accessToken: $accessToken) {
+                resource {
+                  login
+                  status
+                  name
+                  location
+                  icq
+                  skype
+                  registration
                 }
-                """;
-    }
+              }
+            }
+            """;
 
-    public static String accounts() {
-        return """
-                query Accounts($paging: PagingQueryInput, $withInactive: Boolean!) {
-                  accounts(paging: $paging, withInactive: $withInactive) {
-                    users {
-                      login
-                      status
-                      name
-                    }
-                    paging {
-                      currentPage
-                      totalPagesCount
-                      totalEntitiesCount
-                    }
+    public static final String ACCOUNTS = """
+            query Accounts($paging: PagingQueryInput, $withInactive: Boolean!) {
+              accounts(withInactive: $withInactive, paging: $paging) {
+                users {
+                  login
+                  roles
+                  mediumPictureUrl
+                  smallPictureUrl
+                  status
+                  online
+                  name
+                  location
+                  registration
+                  rating {
+                    enabled
+                    quality
+                    quantity
                   }
                 }
-                """;
-    }
+                paging {
+                  totalPagesCount
+                  totalEntitiesCount
+                  currentPage
+                  pageSize
+                  entityNumber
+                }
+              }
+            }
+            """;
 }

@@ -4,24 +4,25 @@ import com.ak.graphql.base.BaseApiTest;
 import com.ak.graphql.factory.TestDataFactory;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
+@Tag("integration")
 class ActivateAccountPositiveTest extends BaseApiTest {
 
     @Test
     void shouldActivateAccountSuccessfully() {
-        var registration = TestDataFactory.validRegistrationInput();
+        var registration = TestDataFactory.validRegistration();
 
         authSteps.registerAccountSuccessfully(registration);
 
-        String mailbox = TestDataFactory.mailboxFromEmail(registration.getEmail());
-        String activationToken = mailSteps.waitForActivationToken(registration.getLogin(), mailbox);
+        String activationToken = mailSteps.waitForActivationToken(registration.getLogin());
 
         var response = authSteps.activateAccountSuccessfully(activationToken, registration.getLogin());
 
         Assertions.assertThat(response).isNotNull();
-        Assertions.assertThat(response.getActivateAccount()).isNotNull();
-        Assertions.assertThat(response.getActivateAccount().getResource()).isNotNull();
-        Assertions.assertThat(response.getActivateAccount().getResource().getLogin())
+        Assertions.assertThat(response.getData().getActivateAccount()).isNotNull();
+        Assertions.assertThat(response.getData().getActivateAccount().getResource()).isNotNull();
+        Assertions.assertThat(response.getData().getActivateAccount().getResource().getLogin())
                 .isEqualTo(registration.getLogin());
     }
 }

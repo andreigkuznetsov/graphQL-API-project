@@ -1,9 +1,15 @@
 package com.ak.graphql.dto.response;
 
-import com.ak.graphql.dto.auth.AccountLoginPayload;
+import com.ak.graphql.dto.user.EnvelopeOfUser;
 import lombok.Data;
 
 @Data
 public class LoginAccountResponseData {
-    private AccountLoginPayload loginAccount;
+    private LoginAccountPayload loginAccount;
+
+    @Data
+    public static class LoginAccountPayload {
+        private String token;
+        private EnvelopeOfUser user;
+    }
 }

@@ -9,6 +9,7 @@ import com.ak.graphql.dto.auth.ResetPasswordInput;
 import com.ak.graphql.dto.response.ActivateAccountResponseData;
 import com.ak.graphql.dto.response.ChangePasswordResponseData;
 import com.ak.graphql.dto.response.LoginAccountResponseData;
+import com.ak.graphql.dto.response.LogoutAccountResponseData;
 import com.ak.graphql.dto.response.RegisterAccountResponseData;
 import com.ak.graphql.dto.response.ResetPasswordResponseData;
 import com.ak.graphql.service.AuthService;
@@ -22,110 +23,111 @@ public class AuthSteps {
         this.authService = new AuthService();
     }
 
-    public GraphQlResponse<RegisterAccountResponseData> registerAccount(RegistrationInput registrationInput) {
-        return authService.registerAccount(registrationInput);
+    public GraphQlResponse<RegisterAccountResponseData> registerAccount(RegistrationInput input) {
+        return authService.registerAccount(input);
     }
 
-    public RegisterAccountResponseData registerAccountSuccessfully(RegistrationInput registrationInput) {
-        GraphQlResponse<RegisterAccountResponseData> response = authService.registerAccount(registrationInput);
+    public GraphQlResponse<RegisterAccountResponseData> registerAccountSuccessfully(RegistrationInput input) {
+        GraphQlResponse<RegisterAccountResponseData> response = authService.registerAccount(input);
 
-        GraphQlAssertions.assertNoErrors(response);
-        GraphQlAssertions.assertDataPresent(response);
-
+        GraphQlAssertions.assertNoGraphQlErrors(response);
+        Assertions.assertThat(response.getData()).isNotNull();
         Assertions.assertThat(response.getData().getRegisterAccount()).isNotNull();
         Assertions.assertThat(response.getData().getRegisterAccount().getId()).isNotBlank();
-        Assertions.assertThat(response.getData().getRegisterAccount().getLogin()).isEqualTo(registrationInput.getLogin());
+        Assertions.assertThat(response.getData().getRegisterAccount().getLogin()).isEqualTo(input.getLogin());
 
-        return response.getData();
+        return response;
     }
 
-    public GraphQlResponse<RegisterAccountResponseData> registerAccountIgnoringGraphQlErrors(RegistrationInput registrationInput) {
-        return authService.registerAccount(registrationInput);
+    public GraphQlResponse<RegisterAccountResponseData> registerAccountAllowingKnownBackendIssue(RegistrationInput input) {
+        return authService.registerAccount(input);
+    }
+
+    @Deprecated
+    public GraphQlResponse<RegisterAccountResponseData> registerAccountIgnoringGraphQlErrors(RegistrationInput input) {
+        return registerAccountAllowingKnownBackendIssue(input);
     }
 
     public GraphQlResponse<ActivateAccountResponseData> activateAccount(String activationToken) {
         return authService.activateAccount(activationToken);
     }
 
-    public ActivateAccountResponseData activateAccountSuccessfully(String activationToken, String expectedLogin) {
+    public GraphQlResponse<ActivateAccountResponseData> activateAccountSuccessfully(String activationToken, String expectedLogin) {
         GraphQlResponse<ActivateAccountResponseData> response = authService.activateAccount(activationToken);
 
-        GraphQlAssertions.assertNoErrors(response);
-        GraphQlAssertions.assertDataPresent(response);
-
+        GraphQlAssertions.assertNoGraphQlErrors(response);
+        Assertions.assertThat(response.getData()).isNotNull();
         Assertions.assertThat(response.getData().getActivateAccount()).isNotNull();
         Assertions.assertThat(response.getData().getActivateAccount().getResource()).isNotNull();
         Assertions.assertThat(response.getData().getActivateAccount().getResource().getLogin()).isEqualTo(expectedLogin);
 
-        return response.getData();
+        return response;
     }
 
-    public GraphQlResponse<LoginAccountResponseData> loginAccount(LoginCredentialsInput loginCredentialsInput) {
-        return authService.loginAccount(loginCredentialsInput);
+    public GraphQlResponse<LoginAccountResponseData> loginAccount(LoginCredentialsInput input) {
+        return authService.loginAccount(input);
     }
 
-    public LoginAccountResponseData loginAccountSuccessfully(LoginCredentialsInput loginCredentialsInput) {
-        GraphQlResponse<LoginAccountResponseData> response = authService.loginAccount(loginCredentialsInput);
+    public GraphQlResponse<LoginAccountResponseData> loginAccountSuccessfully(LoginCredentialsInput input) {
+        GraphQlResponse<LoginAccountResponseData> response = authService.loginAccount(input);
 
-        GraphQlAssertions.assertNoErrors(response);
-        GraphQlAssertions.assertDataPresent(response);
-
+        GraphQlAssertions.assertNoGraphQlErrors(response);
+        Assertions.assertThat(response.getData()).isNotNull();
         Assertions.assertThat(response.getData().getLoginAccount()).isNotNull();
         Assertions.assertThat(response.getData().getLoginAccount().getToken()).isNotBlank();
         Assertions.assertThat(response.getData().getLoginAccount().getUser()).isNotNull();
         Assertions.assertThat(response.getData().getLoginAccount().getUser().getResource()).isNotNull();
         Assertions.assertThat(response.getData().getLoginAccount().getUser().getResource().getLogin())
-                .isEqualTo(loginCredentialsInput.getLogin());
+                .isEqualTo(input.getLogin());
 
-        return response.getData();
+        return response;
     }
 
-    public GraphQlResponse<String> logoutAccount(String accessToken) {
+    public GraphQlResponse<LogoutAccountResponseData> logoutAccount(String accessToken) {
         return authService.logoutAccount(accessToken);
     }
 
-    public String logoutAccountSuccessfully(String accessToken) {
-        GraphQlResponse<String> response = authService.logoutAccount(accessToken);
+    public GraphQlResponse<LogoutAccountResponseData> logoutAccountSuccessfully(String accessToken) {
+        GraphQlResponse<LogoutAccountResponseData> response = authService.logoutAccount(accessToken);
 
-        GraphQlAssertions.assertNoErrors(response);
-        Assertions.assertThat(response.getData()).isEqualTo("OK");
+        GraphQlAssertions.assertNoGraphQlErrors(response);
+        Assertions.assertThat(response.getData()).isNotNull();
+        Assertions.assertThat(response.getData().getLogoutAccount()).isEqualTo("OK");
 
-        return response.getData();
+        return response;
     }
 
-    public GraphQlResponse<ResetPasswordResponseData> resetAccountPassword(ResetPasswordInput resetPasswordInput) {
-        return authService.resetAccountPassword(resetPasswordInput);
+    public GraphQlResponse<ResetPasswordResponseData> resetPassword(ResetPasswordInput input) {
+        return authService.resetPassword(input);
     }
 
-    public ResetPasswordResponseData resetAccountPasswordSuccessfully(ResetPasswordInput resetPasswordInput) {
-        GraphQlResponse<ResetPasswordResponseData> response = authService.resetAccountPassword(resetPasswordInput);
+    public GraphQlResponse<ResetPasswordResponseData> resetPasswordSuccessfully(ResetPasswordInput input) {
+        GraphQlResponse<ResetPasswordResponseData> response = authService.resetPassword(input);
 
-        GraphQlAssertions.assertNoErrors(response);
-        GraphQlAssertions.assertDataPresent(response);
-
+        GraphQlAssertions.assertNoGraphQlErrors(response);
+        Assertions.assertThat(response.getData()).isNotNull();
         Assertions.assertThat(response.getData().getResetAccountPassword()).isNotNull();
         Assertions.assertThat(response.getData().getResetAccountPassword().getResource()).isNotNull();
         Assertions.assertThat(response.getData().getResetAccountPassword().getResource().getLogin())
-                .isEqualTo(resetPasswordInput.getLogin());
+                .isEqualTo(input.getLogin());
 
-        return response.getData();
+        return response;
     }
 
-    public GraphQlResponse<ChangePasswordResponseData> changeAccountPassword(ChangePasswordInput changePasswordInput) {
-        return authService.changeAccountPassword(changePasswordInput);
+    public GraphQlResponse<ChangePasswordResponseData> changePassword(ChangePasswordInput input) {
+        return authService.changePassword(input);
     }
 
-    public ChangePasswordResponseData changeAccountPasswordSuccessfully(ChangePasswordInput changePasswordInput) {
-        GraphQlResponse<ChangePasswordResponseData> response = authService.changeAccountPassword(changePasswordInput);
+    public GraphQlResponse<ChangePasswordResponseData> changePasswordSuccessfully(ChangePasswordInput input) {
+        GraphQlResponse<ChangePasswordResponseData> response = authService.changePassword(input);
 
-        GraphQlAssertions.assertNoErrors(response);
-        GraphQlAssertions.assertDataPresent(response);
-
+        GraphQlAssertions.assertNoGraphQlErrors(response);
+        Assertions.assertThat(response.getData()).isNotNull();
         Assertions.assertThat(response.getData().getChangeAccountPassword()).isNotNull();
         Assertions.assertThat(response.getData().getChangeAccountPassword().getResource()).isNotNull();
         Assertions.assertThat(response.getData().getChangeAccountPassword().getResource().getLogin())
-                .isEqualTo(changePasswordInput.getLogin());
+                .isEqualTo(input.getLogin());
 
-        return response.getData();
+        return response;
     }
 }

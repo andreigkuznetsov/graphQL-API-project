@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.util.List;
-import java.util.Map;
 
 @Data
 public class MailMessagesResponse {
@@ -16,40 +15,21 @@ public class MailMessagesResponse {
 
     @Data
     public static class MailItem {
+
         @JsonProperty("ID")
         private String id;
 
-        @JsonProperty("From")
-        private MailAddress from;
-
-        @JsonProperty("To")
-        private List<MailAddress> to;
-
-        @JsonProperty("Content")
-        private MailContent content;
-
         @JsonProperty("Created")
         private String created;
+
+        @JsonProperty("Content")
+        private Content content;
     }
 
     @Data
-    public static class MailAddress {
-        @JsonProperty("Mailbox")
-        private String mailbox;
-
-        @JsonProperty("Domain")
-        private String domain;
-    }
-
-    @Data
-    public static class MailContent {
-        @JsonProperty("Headers")
-        private Map<String, List<String>> headers;
+    public static class Content {
 
         @JsonProperty("Body")
         private String body;
-
-        @JsonProperty("Size")
-        private Integer size;
     }
 }

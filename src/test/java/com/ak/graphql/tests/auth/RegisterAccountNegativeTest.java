@@ -6,12 +6,14 @@ import com.ak.graphql.dto.response.RegisterAccountResponseData;
 import com.ak.graphql.factory.TestDataFactory;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
+@Tag("integration")
 class RegisterAccountNegativeTest extends BaseApiTest {
 
     @Test
     void shouldFailRegisterAccountWithEmptyLogin() {
-        var registration = TestDataFactory.registrationInputWithEmptyLogin();
+        var registration = TestDataFactory.registrationWithLogin("");
 
         GraphQlResponse<RegisterAccountResponseData> response = authSteps.registerAccount(registration);
 
@@ -21,7 +23,7 @@ class RegisterAccountNegativeTest extends BaseApiTest {
 
     @Test
     void shouldFailRegisterAccountWithInvalidEmail() {
-        var registration = TestDataFactory.registrationInputWithInvalidEmail();
+        var registration = TestDataFactory.registrationWithEmail("invalid-email");
 
         GraphQlResponse<RegisterAccountResponseData> response = authSteps.registerAccount(registration);
 
@@ -31,7 +33,7 @@ class RegisterAccountNegativeTest extends BaseApiTest {
 
     @Test
     void shouldFailRegisterAccountWithEmptyPassword() {
-        var registration = TestDataFactory.registrationInputWithEmptyPassword();
+        var registration = TestDataFactory.registrationWithPassword("");
 
         GraphQlResponse<RegisterAccountResponseData> response = authSteps.registerAccount(registration);
 
@@ -41,7 +43,7 @@ class RegisterAccountNegativeTest extends BaseApiTest {
 
     @Test
     void shouldFailRegisterAccountWhenLoginAndEmailAlreadyTaken() {
-        var registration = TestDataFactory.validRegistrationInput();
+        var registration = TestDataFactory.validRegistration();
 
         authSteps.registerAccountSuccessfully(registration);
 

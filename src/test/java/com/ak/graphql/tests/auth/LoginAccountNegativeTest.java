@@ -6,14 +6,19 @@ import com.ak.graphql.dto.response.LoginAccountResponseData;
 import com.ak.graphql.factory.TestDataFactory;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
+@Tag("integration")
 class LoginAccountNegativeTest extends BaseApiTest {
 
     @Test
     void shouldFailLoginWithWrongPassword() {
         var registration = registerAndActivateNewUser();
 
-        var loginInput = TestDataFactory.loginInputWithInvalidPassword(registration.getLogin());
+        var loginInput = TestDataFactory.loginCredentials(
+                registration.getLogin(),
+                "wrongPassword"
+        );
 
         GraphQlResponse<LoginAccountResponseData> response = authSteps.loginAccount(loginInput);
 
@@ -25,7 +30,10 @@ class LoginAccountNegativeTest extends BaseApiTest {
     void shouldFailLoginWithEmptyLogin() {
         var registration = registerAndActivateNewUser();
 
-        var loginInput = TestDataFactory.loginInputWithEmptyLogin(registration.getPassword());
+        var loginInput = TestDataFactory.loginCredentials(
+                "",
+                registration.getPassword()
+        );
 
         GraphQlResponse<LoginAccountResponseData> response = authSteps.loginAccount(loginInput);
 

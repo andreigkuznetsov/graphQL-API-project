@@ -2,6 +2,7 @@ package com.ak.graphql.step;
 
 import com.ak.graphql.assertion.GraphQlAssertions;
 import com.ak.graphql.client.model.GraphQlResponse;
+import com.ak.graphql.dto.query.PagingQueryInput;
 import com.ak.graphql.dto.response.AccountCurrentResponseData;
 import com.ak.graphql.dto.response.AccountsResponseData;
 import com.ak.graphql.service.AccountService;
@@ -16,35 +17,44 @@ public class AccountSteps {
     }
 
     public GraphQlResponse<AccountCurrentResponseData> accountCurrent(String accessToken) {
-        return accountService.accountCurrent(accessToken);
+        return accountService.getCurrentAccount(accessToken);
     }
 
-    public AccountCurrentResponseData accountCurrentSuccessfully(String accessToken, String expectedLogin) {
-        GraphQlResponse<AccountCurrentResponseData> response = accountService.accountCurrent(accessToken);
+    public GraphQlResponse<AccountCurrentResponseData> accountCurrentSuccessfully(
+            String accessToken,
+            String expectedLogin
+    ) {
+        GraphQlResponse<AccountCurrentResponseData> response =
+                accountService.getCurrentAccount(accessToken);
 
-        GraphQlAssertions.assertNoErrors(response);
-        GraphQlAssertions.assertDataPresent(response);
-
+        GraphQlAssertions.assertNoGraphQlErrors(response);
+        Assertions.assertThat(response.getData()).isNotNull();
         Assertions.assertThat(response.getData().getAccountCurrent()).isNotNull();
         Assertions.assertThat(response.getData().getAccountCurrent().getResource()).isNotNull();
-        Assertions.assertThat(response.getData().getAccountCurrent().getResource().getLogin()).isEqualTo(expectedLogin);
+        Assertions.assertThat(response.getData().getAccountCurrent().getResource().getLogin())
+                .isEqualTo(expectedLogin);
 
-        return response.getData();
+        return response;
     }
 
-    public GraphQlResponse<AccountsResponseData> accounts(Integer skip, Integer number, Integer size, boolean withInactive) {
-        return accountService.accounts(skip, number, size, withInactive);
+    public GraphQlResponse<AccountsResponseData> accounts(PagingQueryInput paging, boolean withInactive) {
+        return accountService.getAccounts(paging, withInactive);
     }
 
-    public AccountsResponseData accountsSuccessfully(Integer skip, Integer number, Integer size, boolean withInactive) {
-        GraphQlResponse<AccountsResponseData> response = accountService.accounts(skip, number, size, withInactive);
+    public GraphQlResponse<AccountsResponseData> accountsSuccessfully(
+            PagingQueryInput paging,
+            boolean withInactive
+    ) {
+        GraphQlResponse<AccountsResponseData> response =
+                accountService.getAccounts(paging, withInactive);
 
-        GraphQlAssertions.assertNoErrors(response);
-        GraphQlAssertions.assertDataPresent(response);
-
+        GraphQlAssertions.assertNoGraphQlErrors(response);
+        Assertions.assertThat(response.getData()).isNotNull();
         Assertions.assertThat(response.getData().getAccounts()).isNotNull();
         Assertions.assertThat(response.getData().getAccounts().getUsers()).isNotNull();
+        Assertions.assertThat(response.getData().getAccounts().getUsers()).isNotEmpty();
+        Assertions.assertThat(response.getData().getAccounts().getPaging()).isNotNull();
 
-        return response.getData();
+        return response;
     }
 }

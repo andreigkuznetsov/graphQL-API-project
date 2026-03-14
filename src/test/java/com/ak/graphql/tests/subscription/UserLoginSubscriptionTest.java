@@ -6,7 +6,10 @@ import com.ak.graphql.client.model.GraphQlRequest;
 import com.ak.graphql.factory.TestDataFactory;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
+@Tag("integration")
+@Tag("subscription")
 class UserLoginSubscriptionTest extends BaseSubscriptionTest {
 
     @Test
@@ -25,10 +28,7 @@ class UserLoginSubscriptionTest extends BaseSubscriptionTest {
                             .build()
             );
 
-            var loginInput = TestDataFactory.validLoginInput(
-                    registration.getLogin(),
-                    registration.getPassword()
-            );
+            var loginInput = TestDataFactory.validLoginCredentials(registration);
 
             authSteps.loginAccountSuccessfully(loginInput);
 

@@ -11,7 +11,7 @@ public final class GraphQlAssertions {
     private GraphQlAssertions() {
     }
 
-    public static void assertNoErrors(GraphQlResponse<?> response) {
+    public static void assertNoGraphQlErrors(GraphQlResponse<?> response) {
         Assertions.assertThat(response)
                 .as("GraphQL response must not be null")
                 .isNotNull();

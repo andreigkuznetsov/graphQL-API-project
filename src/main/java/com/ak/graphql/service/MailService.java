@@ -5,7 +5,6 @@ import com.ak.graphql.dto.mail.ActivationMailBody;
 import com.ak.graphql.dto.mail.MailMessagesResponse;
 import com.ak.graphql.util.JsonUtils;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -13,7 +12,8 @@ import java.util.regex.Pattern;
 
 public class MailService {
 
-    private static final Pattern ACTIVATION_TOKEN_PATTERN = Pattern.compile("activate/([a-fA-F0-9\\-]+)");
+    private static final Pattern ACTIVATION_URL_PATTERN =
+            Pattern.compile("/activate/([A-Fa-f0-9\\-]{36})");
 
     private final MailClient mailClient;
 
@@ -21,111 +21,90 @@ public class MailService {
         this.mailClient = new MailClient();
     }
 
-    public String getActivationTokenByMailbox(String mailbox, int limit) {
-        MailMessagesResponse response = mailClient.getMessages(limit);
+    public String findActivationTokenByLogin(String login) {
+        List<MailMessagesResponse.MailItem> messages = getMessages();
 
-        if (response == null || response.getItems() == null || response.getItems().isEmpty()) {
-            throw new IllegalStateException("No mail messages returned from mail service");
-        }
-
-        List<MailMessagesResponse.MailItem> matchedItems = response.getItems().stream()
-                .filter(item -> item.getTo() != null)
-                .filter(item -> item.getTo().stream()
-                        .anyMatch(address -> mailbox.equals(address.getMailbox())))
-                .sorted(Comparator.comparing(MailMessagesResponse.MailItem::getCreated).reversed())
-                .toList();
-
-        if (matchedItems.isEmpty()) {
-            throw new IllegalStateException("No email found for mailbox: " + mailbox);
-        }
-
-        for (MailMessagesResponse.MailItem item : matchedItems) {
-            String body = Optional.ofNullable(item.getContent())
-                    .map(MailMessagesResponse.MailContent::getBody)
-                    .orElse(null);
-
-            if (body == null || body.isBlank()) {
-                continue;
-            }
-
-            String token = extractActivationTokenFromBody(body);
-            if (token != null && !token.isBlank()) {
-                return token;
-            }
-        }
-
-        throw new IllegalStateException("Activation token not found for mailbox: " + mailbox);
+        return messages.stream()
+                .map(this::extractBody)
+                .filter(body -> containsLogin(body, login))
+                .map(this::extractActivationTokenFromBody)
+                .filter(token -> token != null && !token.isBlank())
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Activation token not found for login: " + login));
     }
 
-    public String getActivationTokenByLoginOrMailbox(String login, String mailbox, int limit) {
-        MailMessagesResponse response = mailClient.getMessages(limit);
+    public String findResetPasswordTokenByLogin(String login) {
+        List<MailMessagesResponse.MailItem> messages = getMessages();
+
+        return messages.stream()
+                .map(this::extractBody)
+                .filter(body -> containsLogin(body, login))
+                .map(this::extractResetPasswordTokenFromBody)
+                .filter(token -> token != null && !token.isBlank())
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Reset password token not found for login: " + login));
+    }
+
+    private List<MailMessagesResponse.MailItem> getMessages() {
+        MailMessagesResponse response = mailClient.getMessages();
 
         if (response == null || response.getItems() == null || response.getItems().isEmpty()) {
-            throw new IllegalStateException("No mail messages returned from mail service");
+            throw new IllegalStateException("Mail service returned no messages");
         }
 
-        List<MailMessagesResponse.MailItem> matchedItems = response.getItems().stream()
-                .filter(item -> {
-                    String body = Optional.ofNullable(item.getContent())
-                            .map(MailMessagesResponse.MailContent::getBody)
-                            .orElse("");
-
-                    boolean mailboxMatched = item.getTo() != null && item.getTo().stream()
-                            .anyMatch(address -> mailbox.equals(address.getMailbox()));
-
-                    boolean loginMatched = body.contains("\"Login\":\"" + login + "\"")
-                            || body.contains("\"login\":\"" + login + "\"")
-                            || body.contains(login);
-
-                    return mailboxMatched || loginMatched;
-                })
-                .sorted(Comparator.comparing(MailMessagesResponse.MailItem::getCreated).reversed())
+        return response.getItems().stream()
+                .filter(item -> item != null && item.getContent() != null && item.getContent().getBody() != null)
                 .toList();
+    }
 
-        if (matchedItems.isEmpty()) {
-            throw new IllegalStateException(
-                    "No email found for login/mailbox. login=" + login + ", mailbox=" + mailbox
-            );
+    private String extractBody(MailMessagesResponse.MailItem item) {
+        return item.getContent().getBody();
+    }
+
+    private boolean containsLogin(String body, String login) {
+        if (body == null || body.isBlank()) {
+            return false;
         }
 
-        for (MailMessagesResponse.MailItem item : matchedItems) {
-            String body = Optional.ofNullable(item.getContent())
-                    .map(MailMessagesResponse.MailContent::getBody)
-                    .orElse(null);
-
-            if (body == null || body.isBlank()) {
-                continue;
-            }
-
-            String token = extractActivationTokenFromBody(body);
-            if (token != null && !token.isBlank()) {
-                return token;
-            }
-        }
-
-        throw new IllegalStateException(
-                "Activation token not found for login/mailbox. login=" + login + ", mailbox=" + mailbox
-        );
+        return body.contains("\"Login\":\"" + login + "\"")
+                || body.contains("\"Login\": \"" + login + "\"")
+                || body.contains(login);
     }
 
     public String extractActivationTokenFromBody(String body) {
+        if (body == null || body.isBlank()) {
+            throw new IllegalStateException("Mail body is blank");
+        }
+
         try {
             ActivationMailBody mailBody = JsonUtils.fromJson(body, ActivationMailBody.class);
-            if (mailBody.getConfirmationLinkUrl() != null) {
-                return extractTokenFromUrl(mailBody.getConfirmationLinkUrl());
+            if (mailBody != null
+                    && mailBody.getConfirmationLinkUrl() != null
+                    && !mailBody.getConfirmationLinkUrl().isBlank()) {
+                return tryExtractTokenFromActivationUrl(mailBody.getConfirmationLinkUrl())
+                        .orElseThrow(() -> new IllegalStateException("Activation token not found in ConfirmationLinkUrl"));
             }
         } catch (Exception ignored) {
-            // fallback to regex parsing from raw body
         }
 
-        return extractTokenFromUrl(body);
+        return tryExtractTokenFromActivationUrl(body)
+                .orElseThrow(() -> new IllegalStateException("Activation token not found in mail body"));
     }
 
-    public String extractTokenFromUrl(String source) {
-        Matcher matcher = ACTIVATION_TOKEN_PATTERN.matcher(source);
-        if (matcher.find()) {
-            return matcher.group(1);
+    public String extractResetPasswordTokenFromBody(String body) {
+        if (body == null || body.isBlank()) {
+            throw new IllegalStateException("Mail body is blank");
         }
-        throw new IllegalStateException("Activation token not found in source: " + source);
+
+        return tryExtractTokenFromActivationUrl(body)
+                .orElseThrow(() -> new IllegalStateException("Reset password token not found in mail body"));
+    }
+
+    private Optional<String> tryExtractTokenFromActivationUrl(String source) {
+        Matcher matcher = ACTIVATION_URL_PATTERN.matcher(source);
+        if (matcher.find()) {
+            return Optional.ofNullable(matcher.group(1));
+        }
+        return Optional.empty();
     }
 }

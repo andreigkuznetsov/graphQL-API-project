@@ -31,19 +31,16 @@ ext {
 }
 
 dependencies {
+    implementation "io.rest-assured:rest-assured:${restAssuredVersion}"
     implementation "com.squareup.okhttp3:okhttp:${okhttpVersion}"
-    implementation "com.squareup.okhttp3:logging-interceptor:${okhttpVersion}"
-
     implementation "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
     implementation "com.fasterxml.jackson.core:jackson-annotations:${jacksonVersion}"
     implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:${jacksonVersion}"
-    implementation "org.assertj:assertj-core:${assertjVersion}"
-    implementation "org.slf4j:slf4j-api:${slf4jVersion}"
-    implementation "io.rest-assured:rest-assured:${restAssuredVersion}"
     implementation "org.awaitility:awaitility:${awaitilityVersion}"
+    implementation "org.slf4j:slf4j-api:${slf4jVersion}"
     implementation "ch.qos.logback:logback-classic:${logbackVersion}"
 
-    runtimeOnly "ch.qos.logback:logback-classic:${logbackVersion}"
+    implementation "org.assertj:assertj-core:${assertjVersion}"
 
     compileOnly "org.projectlombok:lombok:${lombokVersion}"
     annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
@@ -51,8 +48,6 @@ dependencies {
     testImplementation platform("org.junit:junit-bom:${junitVersion}")
     testImplementation "org.junit.jupiter:junit-jupiter"
     testImplementation "org.junit.jupiter:junit-jupiter-params"
-    testImplementation "org.awaitility:awaitility:${awaitilityVersion}"
-    testImplementation "ch.qos.logback:logback-classic:${logbackVersion}"
 
     testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
     testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
