@@ -7,10 +7,12 @@ import com.ak.graphql.dto.auth.ChangePasswordInput;
 import com.ak.graphql.dto.auth.LoginCredentialsInput;
 import com.ak.graphql.dto.auth.RegistrationInput;
 import com.ak.graphql.dto.auth.ResetPasswordInput;
+import com.ak.graphql.dto.auth.UpdateUserInput;
 import com.ak.graphql.dto.response.ActivateAccountResponseData;
 import com.ak.graphql.dto.response.LoginAccountResponseData;
 import com.ak.graphql.dto.response.LogoutAccountResponseData;
 import com.ak.graphql.dto.response.RegisterAccountResponseData;
+import com.ak.graphql.dto.response.UpdateAccountResponseData;
 import com.ak.graphql.service.base.BaseGraphQlService;
 import com.ak.graphql.util.TokenStorage;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -18,6 +20,7 @@ import com.ak.graphql.dto.auth.ChangeEmailInput;
 import com.ak.graphql.dto.response.ChangeAccountEmailResponseData;
 import com.ak.graphql.dto.response.ResetAccountPasswordResponseData;
 import com.ak.graphql.dto.response.ChangeAccountPasswordResponseData;
+import com.ak.graphql.dto.response.LogoutAllAccountResponseData;
 
 import java.util.Map;
 
@@ -84,6 +87,19 @@ public class AuthService extends BaseGraphQlService {
         );
     }
 
+    public GraphQlResponse<LogoutAllAccountResponseData> logoutAllAccount(String accessToken) {
+        GraphQlRequest request = GraphQlRequest.builder()
+                .operationName("logoutAllAccount")
+                .query(AuthMutations.LOGOUT_ALL_ACCOUNT)
+                .variables(Map.of("accessToken", accessToken))
+                .build();
+
+        return graphQlHttpClient.execute(
+                request,
+                new TypeReference<GraphQlResponse<LogoutAllAccountResponseData>>() {}
+        );
+    }
+
     public GraphQlResponse<ResetAccountPasswordResponseData> resetPassword(ResetPasswordInput input) {
         GraphQlRequest request = GraphQlRequest.builder()
                 .operationName("resetAccountPassword")
@@ -107,6 +123,22 @@ public class AuthService extends BaseGraphQlService {
         return graphQlHttpClient.execute(
                 request,
                 new TypeReference<GraphQlResponse<com.ak.graphql.dto.response.ChangeAccountPasswordResponseData>>() {}
+        );
+    }
+
+    public GraphQlResponse<UpdateAccountResponseData> updateAccount(String accessToken, UpdateUserInput input) {
+        GraphQlRequest request = GraphQlRequest.builder()
+                .operationName("updateAccount")
+                .query(AuthMutations.UPDATE_ACCOUNT)
+                .variables(Map.of(
+                        "accessToken", accessToken,
+                        "userData", input
+                ))
+                .build();
+
+        return graphQlHttpClient.execute(
+                request,
+                new TypeReference<GraphQlResponse<UpdateAccountResponseData>>() {}
         );
     }
 

@@ -4,6 +4,7 @@ import com.ak.graphql.dto.auth.ChangePasswordInput;
 import com.ak.graphql.dto.auth.LoginCredentialsInput;
 import com.ak.graphql.dto.auth.RegistrationInput;
 import com.ak.graphql.dto.auth.ResetPasswordInput;
+import com.ak.graphql.dto.auth.UpdateUserInput;
 import com.ak.graphql.util.RandomDataUtils;
 import com.ak.graphql.dto.auth.ChangeEmailInput;
 
@@ -118,6 +119,20 @@ public final class TestDataFactory {
                 .login(login)
                 .password(password)
                 .email(email)
+                .build();
+    }
+
+    public static UpdateUserInput validUpdateUserInput(RegistrationInput registration) {
+        String suffix = RandomDataUtils.randomAlphaNumeric(4);
+
+        return UpdateUserInput.builder()
+                .login(registration.getLogin())
+                .status("status-" + suffix)
+                .name("Name " + suffix)
+                .location("Location " + suffix)
+                .icq("12345" + suffix)
+                .skype("skype-" + suffix)
+                .info("info-" + suffix)
                 .build();
     }
 }

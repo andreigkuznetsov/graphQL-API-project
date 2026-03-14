@@ -47,6 +47,13 @@ public final class AuthMutations {
             }
             """;
 
+
+    public static final String LOGOUT_ALL_ACCOUNT = """
+            mutation logoutAllAccount($accessToken: String) {
+              logoutAllAccount(accessToken: $accessToken)
+            }
+            """;
+
     public static final String RESET_ACCOUNT_PASSWORD = """
             mutation resetAccountPassword($resetPassword: ResetPasswordInput) {
               resetAccountPassword(resetPassword: $resetPassword) {
@@ -66,6 +73,22 @@ public final class AuthMutations {
                   login
                   name
                   roles
+                }
+              }
+            }
+            """;
+
+    public static final String UPDATE_ACCOUNT = """
+            mutation updateAccount($accessToken: String, $userData: UpdateUserInput) {
+              updateAccount(accessToken: $accessToken, userData: $userData) {
+                resource {
+                  login
+                  status
+                  name
+                  location
+                  icq
+                  skype
+                  registration
                 }
               }
             }

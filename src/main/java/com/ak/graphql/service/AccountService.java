@@ -15,7 +15,7 @@ public class AccountService extends BaseGraphQlService {
 
     public GraphQlResponse<AccountCurrentResponseData> getCurrentAccount(String accessToken) {
         GraphQlRequest request = GraphQlRequest.builder()
-                .operationName("accountCurrent")
+                .operationName("AccountCurrent")
                 .query(AccountQueries.ACCOUNT_CURRENT)
                 .variables(Map.of("accessToken", accessToken))
                 .build();
